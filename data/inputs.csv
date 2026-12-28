@@ -1,0 +1,10 @@
+input,value,basis
+cards in deck,52,definition of the modelled deck
+people ever born,117000000000,sourced estimate (Population Reference Bureau 2022)
+age of universe years,13800000000,sourced estimate (Planck)
+orders per person ever generous scenario,10000,assumed effort scenario
+decks per year largest published rate,7500000000,weak secondary market report used only as stress bound
+decks per year smaller published rate,2100000000,weak secondary market report used for rate inconsistency check
+years at deck rate,100,assumed effort scenario
+orders per deck lifetime,1000,assumed effort scenario
+orders in mixture stress,1000000000000,assumed effort scenario
