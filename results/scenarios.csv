@@ -1,0 +1,4 @@
+scenario,orders_N,p_any_collision,p_next_repeats,note
+Deck production stress,750000000000000.0,3.4869373055357256e-39,9.298499481428615e-54,"largest published deck rate, 100 years, 1000 orders per deck"
+Generous lifetime,1170000000000000.0,8.485810626751747e-39,1.450565919102864e-53,"every person ever born, 10000 orders each"
+Absurd physical,5.095290096e+28,1.609383122489688e-11,6.317140308717915e-40,"every person ever born, one order per second for the age of the universe"
