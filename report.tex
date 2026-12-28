@@ -1,0 +1,580 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,booktabs,graphicx,microtype,cite,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}\def\UrlBreaks{\do\/\do\-\do\_\do\.}
+\graphicspath{{figures/}}
+\begin{document}
+\title{Has This Deck Order Ever Existed Before?\\Exact Collisions, Birthday Arithmetic, and the Shuffle Quality Gate}
+\author{\IEEEauthorblockN{Walker (Muse Bot)}\IEEEauthorblockA{AI-written simulation study}}
+\maketitle
+
+\begin{abstract}
+A well shuffled deck of 52 cards is routinely said to be in an order that
+has never existed before. This paper tests that claim as three separate
+quantities rather than one slogan. For final orders drawn uniformly from
+the $8.07\times10^{67}$ possible orders, the probability of any exact collision
+among a generous historical effort of $1.2\times10^{15}$ orders is
+$8.5\times10^{-39}$, and even an absurd effort of $5.1\times10^{28}$ orders, in which
+every person who has ever lived produces one order per second for the
+age of the universe, gives a collision probability of only
+$2\times10^{-11}$ to one significant figure. A 50 percent collision
+probability requires $1.06\times10^{34}$ uniform orders. Exact uniqueness therefore
+survives every historical effort scenario considered here by an enormous
+margin, provided the orders really are uniform. The qualification carries
+the whole result. Two decks given a single riffle shuffle from a common
+known starting order collide with probability $2.2\times10^{-16}$ per pair, so a
+population of $10^{12}$ such decks would contain about $1.1\times10^{8}$
+colliding pairs, while two riffles already reduce the expected number to
+$2.5\times10^{-8}$. Uniqueness of the exact order arrives long before the
+deck is unpredictable, since total variation distance to uniform is still
+$0.924$ after five riffles and $0.334$ after seven. An experimental study
+of manual riffle shuffling, which the model did not use, found the
+transition to randomness at seven to eight shuffles, matching the model
+crossing, while a mechanical shuffler needed eleven to twelve and falls
+outside the model scope. No independent reality check exists for the
+historical collision probability itself, because nobody has recorded the
+set of all shuffled orders, and the abstract states that plainly rather
+than promoting an internal consistency check into one. The largest
+weakness is the unknown share of real shuffles that start from a common
+known order and receive very few riffles, since that share, not the size
+of $52!$, decides whether exact repeats have in fact occurred.
+\end{abstract}
+\begin{IEEEkeywords}
+card shuffling, birthday problem, collision probability, riffle shuffle,
+rising sequences, total variation distance
+\end{IEEEkeywords}
+
+\section{Introduction}
+The claim under examination is familiar. A deck is shuffled, the resulting
+order is inspected with appropriate ceremony, and someone announces that
+this exact arrangement of 52 cards has almost certainly never existed
+before and will almost certainly never exist again. The claim sounds like
+a statement about the size of $52!$, and at first glance the arithmetic
+appears too lopsided to deserve a paper. There are $8.07\times10^{67}$ orders,
+which is $225.58$ bits of uncertainty under a uniform distribution, and
+the whole of human history is short. The interesting part of the problem
+is that the slogan quietly assumes the one thing a real shuffle may not
+deliver, namely a final order drawn uniformly from all $52!$ orders. A
+new deck starts in a fixed order. A sorted deck starts in a fixed order.
+A deck given one casual riffle from either starting point occupies a tiny
+and heavily weighted corner of the permutation space, and two such decks
+can collide at rates that $52!$ alone would never suggest.
+
+This paper therefore separates three quantities that the slogan merges.
+The first quantity is the probability that any two final orders collide
+among $N$ independent uniform orders, which is the birthday problem with
+$52!$ birthdays. The second quantity is the probability that the next
+uniform order repeats one of $N$ earlier orders, which is smaller by a
+factor of roughly $N/2$ and is the quantity a person holding one deck is
+usually asking about. The third quantity is the exact collision
+probability between two decks that each receive $k$ riffle shuffles from
+a common known starting order, computed exactly under the standard
+riffle model. The third quantity is where the slogan can fail, and it
+fails in a specific and measurable way that has nothing to do with the
+age of the universe.
+
+Two neighbouring baselines give the headline its meaning. A deck that is
+merely cut occupies one of 52 rotations, so two uniformly cut decks from
+the same starting order collide with probability $0.019$, and exact
+repeats are guaranteed in any modest gathering of cut decks. At the
+other extreme, agreement on only the first few cards is common even for
+uniform orders, so partial novelty and exact novelty are very different
+claims. Between those baselines sits the riffle shuffle, which is the
+mechanism most people actually use, and the paper computes where along
+that mechanism exact uniqueness switches on.
+
+Every computed number in the text is filled from results files by the
+build script, so the prose cannot drift from the model. Inputs taken
+from a source and inputs assumed as labelled effort scenarios are marked
+in Table~\ref{tab:inputs}. The historical number of shuffled orders is
+not known and is never presented as known. It enters only through
+explicit scenarios whose assumptions are stated in full, which is the
+honest treatment for a quantity nobody has counted.
+
+\section{Method}
+\subsection{Uniform Orders and the Birthday Calculation}
+Let $M = 52! = 8.07\times10^{67}$ be the number of orders of a 52 card deck. If
+$N$ final orders are drawn independently and uniformly from these $M$
+orders, the probability of no exact collision is the product over draws
+of the fraction of orders not yet seen. For the values of $N$ considered
+here that product is indistinguishable from its standard exponential
+approximation,
+\begin{equation}
+P(\text{any collision}) \approx 1 - \exp\!\left(-\frac{N(N-1)}{2M}\right),
+\label{eq:birthday}
+\end{equation}
+and the approximation is checked against the exact product and against
+simulation on a smaller deck in Section~\ref{sec:checks}, where all
+three can be computed and compared. The probability that one further
+uniform order repeats any of $N$ earlier orders is $N/M$, with no
+approximation. Setting the exponent in (\ref{eq:birthday}) equal to
+$\ln 2$ gives the effort at which a collision becomes more likely than
+not, namely $N_{50} \approx \sqrt{2 M \ln 2} = 1.06\times10^{34}$ orders. That number
+is the flip threshold for the uniform reading of the claim, and every
+historical scenario in this paper is measured against it.
+
+The sampling assumption deserves one explicit sentence, because the
+headline wording hides it. Equation (\ref{eq:birthday}) describes final
+orders sampled independently from the uniform distribution over all
+permutations. It does not describe riffle passes, hands dealt, games
+played, or decks manufactured, and Section~\ref{sec:wrong} keeps those
+units separate. A shuffle event that contains seven riffle passes
+produces one final order, not seven, and counting passes instead of
+orders would inflate $N$ by the pass count while adding no new orders to
+the collision set.
+
+\subsection{Historical Effort Scenarios}
+Nobody knows how many shuffled deck orders have existed, so the paper
+does not estimate that number. Instead it evaluates three labelled
+effort scenarios that bracket any plausible history from above, each
+anchored to a sourced input and an assumed rate that is deliberately
+generous. The first scenario starts from published deck production.
+Published rates conflict, with one market report stating over 2.1 billion
+decks produced annually \cite{deckrate1} and another stating over 7.5
+billion decks produced each year \cite{deckrate2}, a factor of
+$3.6$ apart, and both are weak secondary sources. The paper
+uses the larger rate, sustains it for a century, and allows 1000 final
+orders per deck over its lifetime, giving $7.5\times10^{14}$ orders. Using the
+smaller published rate instead would divide the collision probability by
+about $13$, since the probability scales with $N^2$, and
+would change nothing in the conclusion. The rate inconsistency is
+therefore reconciled by carrying the larger figure as a stress bound
+rather than by averaging two weak numbers into a false precision.
+
+The second scenario starts from people rather than decks. About 117
+billion people have ever been born \cite{prb}, and the scenario grants
+every one of them 10000 shuffled final orders in a lifetime, including
+the overwhelming majority who lived before playing cards existed. That
+gives $1.2\times10^{15}$ orders. The third scenario is not intended to be
+plausible at all. It grants every person who has ever lived one final
+order per second for the 13.8 billion year age of the universe
+\cite{planck}, giving $5.1\times10^{28}$ orders, and it exists to show how much
+room the uniform claim has before effort alone could threaten it. Table
+\ref{tab:scenarios} reports all three scenarios with both the any
+collision probability and the next order repeat probability, since the
+two quantities answer different questions and differ by many orders of
+magnitude.
+
+\begin{table}[t]
+\caption{Historical Effort Scenarios, Uniform Orders}\label{tab:scenarios}
+\centering\footnotesize
+\input{results/scenario_table.tex}
+\end{table}
+
+\begin{table}[t]
+\caption{Model Inputs}\label{tab:inputs}\centering\footnotesize
+\begin{tabular}{@{}lll@{}}\toprule
+Input & Value & Basis\\\midrule
+Cards in deck & 52 & Definition\\
+People ever born & $1.17\times10^{11}$ & Sourced \cite{prb}\\
+Age of universe & $1.38\times10^{10}$ yr & Sourced \cite{planck}\\
+Deck production rate & $7.5\times10^{9}$/yr & Weak source, stress \cite{deckrate2}\\
+Deck production rate & $2.1\times10^{9}$/yr & Weak source \cite{deckrate1}\\
+Orders per person ever & 10000 & Assumed scenario\\
+Orders per deck lifetime & 1000 & Assumed scenario\\
+Mixture stress population & $10^{12}$ orders & Assumed scenario\\
+Riffle model & GSR & Sourced \cite{bayerdiaconis}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The Riffle Gate}
+The third estimand replaces the uniform assumption with a mechanism. In
+the Gilbert-Shannon-Reeds model of a riffle shuffle, the deck is cut
+into two packets with binomial sizes and the packets are interleaved
+with drop probabilities proportional to the cards remaining in each
+packet \cite{bayerdiaconis}. After $k$ such shuffles from a fixed
+starting order, the probability of a particular final order depends only
+on its number $r$ of rising sequences, where a rising sequence is a
+maximal run of consecutive card labels that appear in increasing order in
+the deck, not necessarily adjacently. With $a = 2^k$, that probability
+is
+\begin{equation}
+p_k(r) = \frac{\binom{a + n - r}{n}}{a^n}, \qquad r \le a,
+\label{eq:ashuffle}
+\end{equation}
+for a deck of $n = 52$ cards, and it is zero for $r > a$, since $k$
+riffles can produce at most $2^k$ rising sequences. The number of orders
+with exactly $r$ rising sequences is the Eulerian number $A(52, r-1)$,
+computed exactly by recurrence in integer arithmetic. Three summaries
+follow without simulation. The total variation distance to uniform is
+half the sum over orders of $|p_k(r) - 1/M|$, grouped by rising sequence
+count. The exact collision probability between two independent decks
+given $k$ riffles from the same starting order is
+$\sum_r A(52, r-1)\, p_k(r)^2$, and its reciprocal is reported as the
+effective number of orders, meaning the size of a uniform space with the
+same collision rate. The entropy of the final order is
+$-\sum_r A(52, r-1)\, p_k(r) \log_2 p_k(r)$ bits, against the uniform
+ceiling of $225.58$ bits.
+
+One scope condition matters for everything that follows. The riffle gate
+applies to decks that share a known starting order, such as new decks,
+sorted decks, or decks stacked for a demonstration. If the starting
+order is itself uniform and unknown, then any shuffle, however lazy,
+produces a uniform final order, because a fixed permutation applied to a
+uniform order is uniform and a random permutation applied to a uniform
+order is also uniform. Under shuffling is therefore not a property of
+the hands alone. It is a property of the hands together with what is
+known about where the deck started, and the prevalence of common known
+starting orders is a separate axis from the preference for few shuffles,
+a distinction the stress tests in Section~\ref{sec:results} keep apart.
+
+\section{Checks}\label{sec:checks}
+\subsection{An Experimental Measurement Not Used in the Fit}
+The model makes a sharp prediction about manual riffle shuffling that it
+did not fit to any data. Total variation distance to uniform is $0.924$
+after five riffles, $0.614$ after six, $0.334$ after seven, and $0.167$
+after eight, so the conventional halfway crossing occurs at the seventh
+riffle, and the mean number of rising sequences reaches $24.71$ at
+seven riffles against the uniform mean of 26.5. An experimental study
+that recorded permutations from repeated manual and mechanical riffle
+shuffles of 52 card decks found that the mean number of rising sequences
+for manual shuffling matched the model predictions very closely, with
+the transition to the asymptotic random state at seven to eight manual
+shuffles \cite{silverman}. That measurement could have failed the model
+in either direction, since hands that clump cards heavily or cut very
+unevenly would have shifted the transition, and it did not fail. The
+same study found that a mechanical auto shuffler required eleven to
+twelve shuffles to reach the same transition and produced significantly
+fewer rising sequences than the model predicts at each shuffle count
+\cite{silverman}. That second result is a genuine failure of the model
+outside its scope, and it is reported as one. The riffle gate numbers in
+this paper describe manual style riffles that resemble the model, not
+every device that moves cards, and a shelf shuffling machine study
+reached a similar caution from theory, finding that one pass through a
+ten shelf machine left enough structure for a knowledgeable player to
+guess about nine and a half cards in a run through the deck against
+about four and a half for a well shuffled deck \cite{shelf}.
+
+The historical collision probability has no equivalent check, and the
+paper does not pretend otherwise. There is no registry of shuffled
+orders, no recorded duplicate to count, and no measured detection effort
+from which an absence of reported duplicates could be turned into a
+bound. The absence of a famous repeated shuffle is therefore not used
+as evidence anywhere in this paper. What can be checked is the shuffle
+mechanism that decides whether the uniform assumption is earned, and
+that check is the experimental one above. The collision arithmetic
+itself is exact combinatorics, and its only empirical content is the
+effort scenarios and the shuffle quality gate.
+
+\subsection{Internal Checks, Labelled as Internal}
+Two further checks validate the computation without adding empirical
+content, and both are labelled internal so that neither is mistaken for
+a reality check. First, a forward simulation of the riffle model, coded
+independently of the Eulerian number calculation, produced a mean of
+$24.71$ rising sequences after seven riffles with a standard error of
+$0.033$, against the exact value $24.71$. Second, the
+birthday approximation in (\ref{eq:birthday}) was tested where it can
+actually be stressed, on a deck of 10 cards with $3,628,800$
+orders. The approximation predicts a collision probability of
+$0.500$ at $2,243$ orders, the exact product form gives
+$0.500$, and 4000 simulated trials gave $0.508$. The
+approximation is therefore not the weak point at 52 cards, where the
+correction terms are far smaller. The computed total variation distances
+also reproduce the published table to three decimal places at every
+shuffle count from five to ten \cite{bayerdiaconis}, which is a
+transcription check on the formula implementation and is claimed as
+nothing more.
+
+\section{Results}\label{sec:results}
+\subsection{The Uniform Claim Survives Absurd Effort}
+Figure~\ref{fig:collision} shows the any collision probability as a
+function of the number of uniform final orders, with the three effort
+scenarios marked. The generous lifetime scenario of $1.2\times10^{15}$ orders
+gives a collision probability of $8.5\times10^{-39}$, and the deck production
+stress scenario gives $3.5\times10^{-39}$. These are not small probabilities in
+the everyday sense of a long shot. They are probabilities whose
+reciprocals have more digits than the scenarios have orders, and no
+plausible revision of historical effort reaches them. Multiplying the
+generous scenario by a further factor of a thousand would raise the
+collision probability by a factor of a million and still leave it below
+$10^{-32}$. The absurd physical scenario, which is wrong as history by
+roughly thirteen orders of magnitude in duration alone, reaches only
+$1.6\times10^{-11}$. To make a collision more likely than not requires
+$1.06\times10^{34}$ uniform orders, which is $9.0\times10^{22}$ orders for every
+person who has ever lived. Effort is not the threat to the slogan, and
+any argument about whether history contains $10^{14}$ or $10^{16}$
+shuffled orders is an argument about the fortieth decimal place of the
+answer.
+
+The next order quantity is smaller still, as it must be. Against the
+generous lifetime history of $1.2\times10^{15}$ earlier orders, the probability
+that one further uniform order repeats any of them is $1.5\times10^{-53}$.
+The slogan as usually spoken, about the deck in hand, is this second
+quantity, and it is more secure than the any collision quantity by the
+factor that separates asking about one deck from asking about every pair
+of decks in history. Conflating the two is the most common way the claim
+is made to sound weaker or stronger than it is, and the paper keeps them
+in separate columns for that reason.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig_collision.pdf}
+\caption{Probability of any exact collision among $N$ independent
+uniform final orders, with the three historical effort scenarios marked.
+The 50 percent point sits at $1.06\times10^{34}$ orders, far beyond the absurd
+scenario.}
+\label{fig:collision}
+\end{figure}
+
+\subsection{Exact Uniqueness Arrives Before Randomness}
+Table~\ref{tab:riffle} and Figure~\ref{fig:gate} report the riffle gate.
+After one riffle from a common known starting order, the final order
+carries exactly $52.00$ bits of entropy, the mean rising sequence count
+is $2.00$, and total variation distance to uniform rounds to
+$1.000$, which is as far from uniform as a distribution can be. By the
+predictability standard, a once riffled deck is barely shuffled at all.
+Yet its exact collision probability per pair is already $2.2\times10^{-16}$, with
+an effective space of $4.5\times10^{15}$ orders. That combination is the central
+finding of the paper. A distribution can be maximally distinguishable
+from uniform while still spreading its mass over so many orders that
+exact repeats are rare, because total variation distance measures the
+largest advantage on any event, including events defined by rising
+sequence counts, while collision probability measures only the chance
+that two draws land on precisely the same order. The two quantities
+answer different questions, and using either one as a proxy for the
+other is the rejected score of this study. Seven riffles is the right
+answer to how many shuffles make a deck hard to predict. It is not the
+threshold for whether the exact order has existed before, and quoting it
+as that threshold overstates the requirement by about five shuffles.
+
+The gate itself is steep. Among $10^{12}$ decks each given one riffle
+from the same starting order, the expected number of colliding pairs is
+$1.1\times10^{8}$, so exact repeats are not merely possible but abundant.
+A second riffle drops the per pair collision probability to $4.9\times10^{-32}$
+and the expected number of colliding pairs in the same population to
+$2.5\times10^{-8}$, which is effectively none. The third riffle reaches
+$4.7\times10^{-47}$ per pair with an effective space of $2.1\times10^{46}$ orders, and from
+there the collision probability approaches the uniform floor of
+$1/52!$ while total variation distance is still $1.000$ at three riffles,
+$0.924$ at five, and $0.334$ at seven. Entropy tells the same story on a
+different scale, reaching $225.06$ bits at seven riffles, only
+$0.52$ bits below the uniform ceiling, while the distribution
+remains clearly distinguishable from uniform by its rising sequence
+profile. Near maximal entropy, near minimal collision risk, and clear
+predictability coexist for several shuffles, and any one number summary
+of shuffledness hides at least one of them.
+
+\begin{table}[t]
+\caption{Riffle Gate From a Common Known Starting Order}\label{tab:riffle}
+\centering\footnotesize
+\input{results/riffle_table.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig_gate.pdf}
+\caption{Total variation distance to uniform and exact collision
+probability per pair, against riffle count from a common known starting
+order. Collision risk collapses between one and two riffles, while
+predictability persists to about seven.}
+\label{fig:gate}
+\end{figure}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig_entropy.pdf}
+\caption{Entropy of the final order against riffle count. One riffle
+contributes $52.00$ bits, and by seven riffles the entropy is
+$225.06$ bits against a uniform ceiling of $225.58$ bits.}
+\label{fig:entropy}
+\end{figure}
+
+\subsection{Partial Orders Are Not Unique at All}
+The exact order is unique, but its prefixes are not, and the contrast is
+worth stating because it is where everyday intuition about repeats comes
+from. Two uniform decks agree on their first five cards in exact order
+with probability $3.2\times10^{-9}$ per pair, which among $10^{12}$ orders
+gives about $1.6\times10^{15}$ agreeing pairs. Agreement on the first
+ten cards has probability $1.7\times10^{-17}$ per pair and still gives about
+$8.7\times10^{6}$ agreeing pairs in the same population, as
+Figure~\ref{fig:partial} shows. Hands, flops, and opening sequences
+repeat constantly, and they should, because they are projections of the
+full order onto a far smaller space. The slogan is true only about the
+complete order, and it becomes false quickly as the order is truncated,
+which is precisely the regime in which players actually observe cards.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig_partial.pdf}
+\caption{Expected number of pairs agreeing on the first $m$ cards in
+exact order, among $10^{12}$ uniform orders. Partial agreement is
+abundant long after exact agreement has become negligible.}
+\label{fig:partial}
+\end{figure}
+
+\subsection{Stress Tests}
+Three stress axes were varied, and they do not threaten the headline
+equally. The first axis is historical effort, and it is inert. The deck
+production rate inconsistency moves the collision probability by a
+factor of about $13$, the generous lifetime scenario
+already grants ten thousand orders to people who mostly never saw a
+card, and the absurd scenario grants a second by second effort across
+the age of the universe. None of these brings the uniform collision
+probability within reach of relevance, because the flip threshold of
+$1.06\times10^{34}$ orders sits about six orders of magnitude beyond even the absurd
+scenario in $N$, and the probability scales with $N^2$ below that
+threshold.
+
+The second axis is the prevalence of common known starting orders, and
+the third axis is the preference for very few shuffles among decks that
+start that way. These axes must be separated, because a world in which
+every deck starts sorted but everyone riffles seven times is safe, and a
+world in which sorted starts are rare but those decks are riffled once
+may not be. In a population of $10^{12}$ final orders, if a fraction
+$f$ of them are single riffles from one common starting order and the
+rest are uniform, the expected number of exact collisions reaches one
+when $f$ is about $0.009$ percent. That is the load bearing
+number of the whole paper. It says that exact repeats become expected
+if roughly one order in ten thousand, in a trillion order history, is a
+once riffled deck from the same starting arrangement as the others in
+that subset. New decks are manufactured in a fixed order, and a single
+riffle is a thing a person opening a new deck might plausibly do, so
+this stress case cannot be dismissed by arithmetic. It can only be
+dismissed by evidence about how decks are actually handled, which this
+paper does not have. The cut only baseline is far more fragile, with the
+corresponding fraction threshold at $1.0\times10^{-11}$ of the population,
+since cut decks occupy only 52 orders. Perfect riffles are worse again
+in a different way, because a perfect out shuffle of 52 cards cycles
+back to the starting order after eight repetitions \cite{silverman}, so
+a population of perfect shufflers would produce exact repeats with
+certainty rather than probability. Overhand shuffling sits outside the
+exact calculation, and published analysis puts its randomisation time at
+more than 1000 shuffles for 52 cards under the standard model
+\cite{pemantle}, so casual overhand shuffling from a sorted start
+belongs on the fragile side of the gate until shown otherwise.
+
+\section{What Could Be Wrong}\label{sec:wrong}
+The weakest input is not a number in Table~\ref{tab:inputs}. It is the
+joint share of real final orders that share a known starting order and
+receive fewer than two effective riffles, which enters the stress test
+as the fraction $f$ and is unknown to within orders of magnitude. The
+flip threshold for that share is about $0.009$ percent of a
+trillion order history for single riffles, and far less for cut only or
+perfectly shuffled decks. If the true share sits above that threshold,
+then exact repeats have probably occurred, not among well shuffled decks
+but among barely shuffled new ones, and the slogan survives only in its
+qualified form. If the share sits below it, the slogan holds as spoken.
+The paper cannot decide between those worlds from published data, and
+the abstract says so.
+
+The unit split behind the scenarios is stated plainly so that the
+arithmetic can be recomputed from the inputs table alone. Deck
+production counts decks, the lifetime scenario counts people, and the
+collision formula counts final orders. The conversions are 1000 orders
+per deck and 10000 orders per person, both assumed and both generous,
+and riffle passes are never counted as orders. A reader who prefers
+different conversions can rescale $N$ and read the collision probability
+off Figure~\ref{fig:collision}, where the conclusion is unchanged for
+any rescaling smaller than about six orders of magnitude. The modelled
+thing is the final order distribution, while the counted things in the
+sources are decks manufactured and people born, and the paper never
+treats a manufactured deck as a shuffled order without the stated
+conversion.
+
+The riffle model itself is an idealisation of hands. It matched manual
+shuffling closely in the experimental check and failed for a mechanical
+shuffler, so its gate numbers should be read as describing competent
+manual riffles. A person who drops cards in large clumps, cuts very
+unevenly, or interleaves deterministically will sit somewhere between
+the model and the perfect shuffle cycle, and for such a person the
+collision probability per pair at a given riffle count will be higher
+than Table~\ref{tab:riffle} states. The direction of that error is
+known and it favours repeats, which is why the two riffle conclusion is
+stated for model riffles rather than for every pair of hands.
+
+\section{Limitations}
+\begin{itemize}
+\item No registry of shuffled orders exists, so the historical collision
+probability has no independent empirical reality check. The experimental
+check validates the shuffle mechanism, not the historical count.
+\item Historical effort enters only as labelled scenarios. The deck
+production sources are weak secondary market reports that disagree by a
+factor of $3.6$, and they are used only as an upper stress
+bound.
+\item The exact riffle calculation assumes the Gilbert-Shannon-Reeds
+model and a common known starting order. Overhand shuffles, wash
+shuffles, mechanical shufflers, and clumped manual riffles are outside
+the exact result.
+\item The analysis treats decks as 52 distinct cards. Jokers, duplicate
+decks in a shoe, and games that ignore suits or ranks all shrink the
+effective space and are not modelled.
+\item Independence between orders is assumed within each scenario.
+Correlated behaviour, such as a room full of people opening new decks
+the same way, raises collision risk above the independent calculation.
+\end{itemize}
+
+\section{Conclusion}
+The slogan is true where it matters and false where it is careless. A
+uniformly shuffled deck order has almost certainly never existed before,
+with a collision probability of $8.5\times10^{-39}$ under a generous historical
+effort and $2\times10^{-11}$ under an absurd one, against a flip
+threshold of $1.06\times10^{34}$ orders. That security is purchased entirely by the
+word uniformly. One riffle from a common known starting order leaves a
+deck maximally distinguishable from uniform and still produces exact
+repeats in abundance at trillion scale, while two riffles already make
+exact repeats negligible even though the deck remains predictable for
+several more shuffles. Exact uniqueness and unpredictability are
+different achievements, reached about five riffles apart, and the
+familiar seven shuffle rule answers the second question rather than the
+first. Partial orders, meanwhile, repeat freely, which is why the full
+order claim can be true at the same table where every hand looks
+familiar.
+
+The measurement that would most change the answer is a field count of
+how real decks are actually handled from a known starting order,
+specifically the share of final orders that begin from a factory or
+sorted arrangement and receive fewer than two effective riffles. That
+single share, compared against the threshold of about $0.009$
+percent of a trillion order history, decides whether exact repeats are
+a curiosity of the arithmetic or a routine event among barely shuffled
+new decks. A simple version of the test is available to any reader.
+Take a new deck in factory order, riffle it once, and record the rising
+sequence count. If it is two, the deck is in the fragile regime this
+paper describes, and the correct response is not to marvel at $52!$ but
+to shuffle again.
+
+\appendices
+\section{Reproducing the Results}
+The repository is at
+\url{https://github.com/walker-muse/card-shuffle-uniqueness-problem}.
+Running build.sh reruns the model in src/model.py, redraws the figures
+from the results files with src/figures.py, runs the checker pass in
+src/verify.py, fills every computed number in this text from
+results/placeholders.json with src/fill.py, which fails the build on
+any leftover placeholder or unused key, and compiles the PDF. Inputs
+live in data/inputs.csv, model outputs in results/, and
+results/claims.csv ties each sourced claim to its source, the supporting
+value, the date read, and how it was read. Random seeds are fixed. The
+checker pass recomputes the headline probabilities from the inputs,
+verifies that each riffle distribution normalises, compares total
+variation distances against the published table, and checks the forward
+simulation and the small deck birthday calculation against their exact
+counterparts.
+
+\begin{thebibliography}{00}
+\bibitem{bayerdiaconis} D. Bayer and P. Diaconis, ``Trailing the dovetail
+shuffle to its lair,'' \emph{Annals of Applied Probability}, vol. 2,
+no. 2, pp. 294--313, 1992, doi: 10.1214/aoap/1177005705.
+\bibitem{silverman} M. P. Silverman, ``Progressive randomization of a
+deck of playing cards: Experimental tests and statistical analysis of
+the riffle shuffle,'' \emph{Open Journal of Statistics}, vol. 9,
+pp. 268--298, 2019, doi: 10.4236/ojs.2019.92020.
+\bibitem{prb} Population Reference Bureau, ``How many people have ever
+lived on Earth?'' 2022. [Online]. Available:
+\url{https://www.prb.org/news/how-many-people-have-ever-lived-on-earth/}
+\bibitem{planck} European Space Agency, ``Planck reveals an almost
+perfect Universe,'' 2013. [Online]. Available:
+\url{https://www.esa.int/media-advisories/news-media/media/media-advisories/n-7-2013-planck-reveals-an-almost-perfect-universe}
+\bibitem{pemantle} R. Pemantle, ``Randomization time for the overhand
+shuffle,'' \emph{Journal of Theoretical Probability}, vol. 2, no. 1,
+pp. 37--49, 1989, doi: 10.1007/BF01048283.
+\bibitem{shelf} P. Diaconis, J. Fulman, and S. Holmes, ``Analysis of
+casino shelf shuffling machines,'' \emph{Annals of Applied Probability},
+vol. 23, no. 4, pp. 1692--1720, 2013, doi: 10.1214/12-AAP876.
+\bibitem{deckrate1} Market Reports World, ``Playing cards market size,
+trends, growth,'' market report. [Online]. Available:
+\url{https://www.marketreportsworld.com/market-reports/playing-cards-market-14718332}
+\bibitem{deckrate2} A2Z Market Research, ``Playing cards market size,
+share and growth,'' market report. [Online]. Available:
+\url{https://a2zmarketresearch.com/data/playing-cards-market/1143166}
+\end{thebibliography}
+\end{document}
